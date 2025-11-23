@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat Overlay</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet" />
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Special Elite', monospace;
+      font-size: 18px;
+      line-height: 1.4em;
+    }
+
+    #chat {
+      position: fixed;
+      inset: 0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .message {
+      display: inline-flex;
+      align-items: center;
+      max-width: 95%;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.05),
+        0 0 20px rgba(0, 0, 0, 0.4) inset;
+      color: #ffd75e;
+      font-weight: 600;
+      text-shadow:
+        2px 2px 3px rgba(0, 0, 0, 0.9),
+        -1px -1px 2px rgba(0, 0, 0, 0.7),
+        0 0 6px rgba(0, 0, 0, 0.8),
+        0 0 12px rgba(255, 215, 100, 0.4);
+      transform-origin: bottom center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      animation: fadeInOut 8s ease-in-out forwards;
+    }
+
+    .username {
+      margin-right: 6px;
+      font-weight: 700;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+    }
+
+    .username.mod {
+      color: #70b7ff;
+    }
+
+    .username.owner {
+      color: gold;
+    }
+
+    .username.user-odd {
+      color: hsl(210, 80%, 75%);
+    }
+
+    .username.user-even {
+      color: hsl(310, 80%, 75%);
+    }
+
+    .text {
+      color: #ffd75e;
+    }
+
+    @keyframes fadeInOut {
+      0% {
+        opacity: 0;
+        transform: translateY(15px) scale(0.95);
+        filter: contrast(120%) brightness(1.1);
+      }
+      10% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: none;
+      }
+      75% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.02);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-15px) scale(0.98);
+        filter: contrast(180%) brightness(0.8) blur(2px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="chat"></div>
+
+  <script>
+    // -------------------------------
+    // CONFIG
+    // -------------------------------
+    const MESSAGE_LIFETIME_MS = 8000; // 8 seconds
+    const MAX_MESSAGES_ON_SCREEN = 8; // just in case
+
+    const chatContainer = document.getElementById('chat');
+    let msgCount = 0;
+
+    // -------------------------------
+    // DUMMY DEMO (REMOVE LATER)
+    // -------------------------------
+    const demoNames = ["Alice", "Bob", "CarcosaCaller", "NightShift", "TheArchivist"];
+    const demoLines = [
+      "This is incredible.",
+      "I love this story.",
+      "That line gave me chills.",
+      "Perfect mood tonight.",
+      "Wow, that description…"
+    ];
+    setInterval(() => {
+      const name = demoNames[Math.floor(Math.random() * demoNames.length)];
+      const text = demoLines[Math.floor(Math.random() * demoLines.length)];
+      addMessage({ authorName: name, text, isMod: false, isOwner: false });
+    }, 3000);
+
+    // Main function to add a message
+    function addMessage({ authorName, text, isMod = false, isOwner = false }) {
+      const msgEl = document.createElement('div');
+      msgEl.className = 'message';
+
+      const usernameEl = document.createElement('span');
+      usernameEl.classList.add('username');
+
+      if (isOwner) {
+        usernameEl.classList.add('owner');
+      } else if (isMod) {
+        usernameEl.classList.add('mod');
+      } else {
+        usernameEl.classList.add(msgCount % 2 === 0 ? 'user-even' : 'user-odd');
+      }
+
+      usernameEl.textContent = authorName + ':';
+
+      const textEl = document.createElement('span');
+      textEl.classList.add('text');
+      textEl.textContent = ' ' + text;
+
+      msgEl.appendChild(usernameEl);
+      msgEl.appendChild(textEl);
+
+      chatContainer.appendChild(msgEl);
+      msgCount++;
+
+      // Keep only the last N elements in DOM
+      while (chatContainer.children.length > MAX_MESSAGES_ON_SCREEN) {
+        chatContainer.removeChild(chatContainer.firstChild);
+      }
+
+      // Remove this message after its lifetime
+      setTimeout(() => {
+        if (msgEl.parentNode) {
+          msgEl.parentNode.removeChild(msgEl);
+        }
+      }, MESSAGE_LIFETIME_MS);
+    }
+  </script>
+</body>
+</html>
